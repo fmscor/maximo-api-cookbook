@@ -101,6 +101,20 @@ x-method-override: PATCH
 }
 ```
 
+For example: `https://main.manage.inst1.apps.example.com/maximo/api/os/mxapiwodetail/_QkVERk9SRC8xMjA0?lean=1&action=wsmethod:changeStatus`
+
+In Postman, the **Params** tab now shows `action` next to `lean`:
+
+![Postman Params tab for the approve request, with lean set to 1 and action set to wsmethod:changeStatus](../images/postman-approve-workorder-params.png)
+
+The headers are the same as the update:
+
+![Postman Headers tab for the approve request, with apikey, Content-Type and x-method-override set to PATCH](../images/postman-approve-workorder-headers.png)
+
+And the body carries the new status and the memo:
+
+![Postman POST request with changeStatus and a raw JSON body setting status to APPR with a memo](../images/postman-approve-workorder-body.png)
+
 Another **204**. Reading the work order back shows `"status": "APPR"` and `"status_description": "Approved"`.
 
 In Postman these are **03a Create work order**, **03b Update work order** and **03c Approve work order**. Run them in order. 03a saves the new work order's URL in the collection variable `woHref`, so 03b and 03c go to the work order you just created. If 03a fails, it clears `woHref`, and 03b and 03c stop with a message instead of changing an older work order. The asset comes from the collection variable `assetnum` (`11430` in the demo data). Change it along with `siteid`.
