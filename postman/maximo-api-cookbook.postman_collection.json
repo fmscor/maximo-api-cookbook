@@ -6,7 +6,8 @@
   },
   "variable": [
     { "key": "baseUrl", "value": "https://<workspace>.manage.<instance>.<domain>/maximo" },
-    { "key": "siteid", "value": "BEDFORD" }
+    { "key": "siteid", "value": "BEDFORD" },
+    { "key": "woHref", "value": "" }
   ],
   "item": [
     {
@@ -27,6 +28,67 @@
           { "key": "apikey", "value": "{{apikey}}", "type": "text" }
         ],
         "url": "{{baseUrl}}/api/os/mxapiwodetail?lean=1&oslc.select=wonum,description,status,assetnum,reportdate&oslc.where=siteid=\"{{siteid}}\" and status=\"WAPPR\"&oslc.orderBy=-reportdate&oslc.pageSize=20"
+      }
+    },
+    {
+      "name": "03a Create work order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Saves the new work order's href for 03b and 03c",
+              "const body = pm.response.json();",
+              "if (body.href) { pm.collectionVariables.set('woHref', body.href); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{apikey}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" },
+          { "key": "properties", "value": "wonum,status,href", "type": "text" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"siteid\": \"{{siteid}}\",\n  \"description\": \"Inspect pump vibration\",\n  \"assetnum\": \"11430\",\n  \"worktype\": \"CM\"\n}"
+        },
+        "url": "{{baseUrl}}/api/os/mxapiwodetail?lean=1"
+      }
+    },
+    {
+      "name": "03b Update work order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{apikey}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" },
+          { "key": "x-method-override", "value": "PATCH", "type": "text" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Inspect pump vibration and alignment\",\n  \"wopriority\": 2\n}"
+        },
+        "url": "{{woHref}}?lean=1"
+      }
+    },
+    {
+      "name": "03c Approve work order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{apikey}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" },
+          { "key": "x-method-override", "value": "PATCH", "type": "text" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPR\",\n  \"memo\": \"Approved through the API\"\n}"
+        },
+        "url": "{{woHref}}?lean=1&action=wsmethod:changeStatus"
       }
     }
   ]

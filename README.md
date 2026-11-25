@@ -18,7 +18,7 @@ Each recipe states the goal, the request, a sample response and the gotchas I've
 |---|---|---|---|
 | 01 | [Authentication and API keys](recipes/01-authentication.md) | Connecting to Manage with an API key, and checking who you are | Ready |
 | 02 | [Querying records](recipes/02-querying.md) | `oslc.select`, `oslc.where`, `oslc.orderBy` and `lean=1` | Ready |
-| 03 | Creating and updating work orders | POST, PATCH with `x-method-override`, and changing status | Coming soon |
+| 03 | [Creating and updating work orders](recipes/03-create-update-workorder.md) | POST, PATCH with `x-method-override`, and approving with `changeStatus` | Ready |
 | 04 | Bulk loads and paging | `x-method-override: BULK`, `oslc.pageSize` and following `nextPage` | Coming soon |
 
 Each recipe gets its link here once it's tested and published.
