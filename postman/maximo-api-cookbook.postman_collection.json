@@ -7,6 +7,7 @@
   "variable": [
     { "key": "baseUrl", "value": "https://<workspace>.manage.<instance>.<domain>/maximo" },
     { "key": "siteid", "value": "BEDFORD" },
+    { "key": "assetnum", "value": "11430" },
     { "key": "woHref", "value": "" }
   ],
   "item": [
@@ -38,9 +39,19 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// Saves the new work order's href for 03b and 03c",
-              "const body = pm.response.json();",
-              "if (body.href) { pm.collectionVariables.set('woHref', body.href); }"
+              "// Saves the new work order's URL in woHref for 03b and 03c.",
+              "// Keeps your baseUrl host and takes only the path from Maximo's href,",
+              "// because the href's host can differ from the one you called.",
+              "pm.collectionVariables.unset('woHref');",
+              "if (pm.response.code !== 201) {",
+              "  console.log('03a: create failed (' + pm.response.code + '), woHref cleared');",
+              "  return;",
+              "}",
+              "let href = pm.response.headers.get('Location');",
+              "try { const body = pm.response.json(); if (body && body.href) { href = body.href; } } catch (e) { /* empty body: use Location */ }",
+              "if (!href) { console.log('03a: no href or Location in the response'); return; }",
+              "const path = href.substring(href.indexOf('/maximo/') + '/maximo'.length);",
+              "pm.collectionVariables.set('woHref', pm.collectionVariables.get('baseUrl') + path);"
             ]
           }
         }
@@ -54,13 +65,24 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"siteid\": \"{{siteid}}\",\n  \"description\": \"Inspect pump vibration\",\n  \"assetnum\": \"11430\",\n  \"worktype\": \"CM\"\n}"
+          "raw": "{\n  \"siteid\": \"{{siteid}}\",\n  \"description\": \"Inspect pump vibration\",\n  \"assetnum\": \"{{assetnum}}\",\n  \"worktype\": \"CM\"\n}"
         },
         "url": "{{baseUrl}}/api/os/mxapiwodetail?lean=1"
       }
     },
     {
       "name": "03b Update work order",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('woHref')) { throw new Error('woHref is empty: run 03a Create work order first.'); }"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -77,6 +99,17 @@
     },
     {
       "name": "03c Approve work order",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('woHref')) { throw new Error('woHref is empty: run 03a Create work order first.'); }"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [

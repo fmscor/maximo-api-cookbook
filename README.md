@@ -32,6 +32,7 @@ New to Postman? Follow [Setting up Postman](docs/setting-up-postman.md) first.
 3. Put your API key in a Postman environment as `apikey`.
 4. Run **01 Who am I** first. If it returns your user, you're connected.
 5. Then try **02 Query work orders** to see the work orders waiting for approval at your site.
+6. **03a, 03b and 03c write to Manage**, so use a non-production environment. Set `assetnum` to an asset at your site, then run them in order: 03a creates a work order and saves its URL in `woHref`, 03b updates it and 03c approves it.
 
 Never commit your API key. Keep it in a Postman environment or a local variable, not in the collection.
 

@@ -32,10 +32,10 @@ A **201 Created** means the work order exists. The `properties` header asks Maxi
 
 ```json
 {
-  "wonum": "1201",
+  "wonum": "1204",
   "status": "WAPPR",
   "status_description": "Waiting on approval",
-  "href": "https://<workspace>.manage.<instance>.<domain>/maximo/oslc/os/mxapiwodetail/_QkVERk9SRC8xMjAx"
+  "href": "https://<workspace>.manage.<instance>.<domain>/maximo/api/os/mxapiwodetail/_QkVERk9SRC8xMjA0"
 }
 ```
 
@@ -43,7 +43,7 @@ A **201 Created** means the work order exists. The `properties` header asks Maxi
 
 Without the `properties` header you still get a 201, but the body is empty. The new record's URL is in the `Location` response header instead.
 
-Keep the `href`. Every call below goes to that URL.
+Keep the `href`. Every call below goes to that work order's URL, shown as `<href>`.
 
 ## Update
 
@@ -61,7 +61,7 @@ x-method-override: PATCH
 }
 ```
 
-A **204 No Content** means it worked. There's no body. To see the result, GET the `href` (or add the `properties` header to the PATCH).
+A **204 No Content** means it worked. There's no body. To see the result, GET the `href`, or add a `properties` header to the PATCH: then you get a **200** with the fields you listed instead of the 204.
 
 ## Approve
 
@@ -81,10 +81,11 @@ x-method-override: PATCH
 
 Another **204**. Reading the work order back shows `"status": "APPR"` and `"status_description": "Approved"`.
 
-In Postman these are **03a Create work order**, **03b Update work order** and **03c Approve work order**. 03a saves the new `href` in the collection variable `woHref`, so 03b and 03c go to the work order you just created.
+In Postman these are **03a Create work order**, **03b Update work order** and **03c Approve work order**. Run them in order. 03a saves the new work order's URL in the collection variable `woHref`, so 03b and 03c go to the work order you just created. If 03a fails, it clears `woHref`, and 03b and 03c stop with a message instead of changing an older work order. The asset comes from the collection variable `assetnum` (`11430` in the demo data). Change it along with `siteid`.
 
 ## Gotchas
 
 - **`changeStatus` vs patching `status`.** On the Manage 9.0 sandbox, a plain PATCH with `"status": "APPR"` also approved the work order and wrote a status history row. Only `changeStatus` saved the memo on that row. Use `changeStatus` so the history shows why the status changed.
 - **No site, no work order.** Leave `siteid` out of the create and you get a 400: `BMXAA4153E - null is not a valid site`. Send `siteid` in the payload, or make sure the user's default site is set.
-- **Approved work orders lock the plan.** After approval, adding plan labor to the work order returns a 400: `BMXAA4606E - Work plan labor editing not enabled for Work Order ... which has a status of APPR`. Build the plan while the work order is still WAPPR.
+- **Approved work orders can lock the plan.** On the sandbox's default settings, adding plan labor after approval returned a 400: `BMXAA4606E - Work plan labor editing not enabled for Work Order ... which has a status of APPR`. Which statuses allow plan edits can differ by environment, so check yours. If it's locked, build the plan while the work order is still WAPPR.
+- **The `href` host may not be the one you called.** Maximo builds the `href` from its own URL settings. Behind a proxy or a non-standard port it can point at a host or port you can't reach. On the sandbox it dropped the port, and calls to the `href` as returned failed. If that happens, keep the path (from `/maximo/...`) and put your own host in front. The Postman collection does this for you.
