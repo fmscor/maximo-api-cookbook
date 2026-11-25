@@ -24,7 +24,15 @@ properties: wonum,status,href
 
 For example: `https://main.manage.inst1.apps.example.com/maximo/api/os/mxapiwodetail?lean=1`
 
-Below is what your Postman should look like before you click the blue **Send** button. Set the body to **raw** and **JSON**, and add the `apikey`, `Content-Type` and `properties` headers on the **Headers** tab.
+Below is what your Postman should look like before you click the blue **Send** button. Pasting the URL fills the **Params** tab for you:
+
+![Postman Params tab for the create request, with lean set to 1](../images/postman-create-workorder-params.png)
+
+Add the `apikey`, `Content-Type` and `properties` headers on the **Headers** tab:
+
+![Postman Headers tab for the create request, with apikey, Content-Type and properties](../images/postman-create-workorder-headers.png)
+
+Then set the body to **raw** and **JSON**:
 
 ![Postman POST request to /maximo/api/os/mxapiwodetail with a raw JSON body for a new work order](../images/postman-create-workorder-body.png)
 
@@ -60,6 +68,20 @@ x-method-override: PATCH
   "wopriority": 2
 }
 ```
+
+For example: `https://main.manage.inst1.apps.example.com/maximo/api/os/mxapiwodetail/_QkVERk9SRC8xMjA0?lean=1`
+
+In Postman, the method stays **POST**. The **Params** tab shows `lean`:
+
+![Postman Params tab for the update request, with lean set to 1](../images/postman-update-workorder-params.png)
+
+The **Headers** tab swaps `properties` for `x-method-override: PATCH`:
+
+![Postman Headers tab for the update request, with apikey, Content-Type and x-method-override set to PATCH](../images/postman-update-workorder-headers.png)
+
+And the body holds only the fields you're changing:
+
+![Postman POST request to the work order's href with a raw JSON body changing description and wopriority](../images/postman-update-workorder-body.png)
 
 A **204 No Content** means it worked. There's no body. To see the result, GET the `href`, or add a `properties` header to the PATCH: then you get a **200** with the fields you listed instead of the 204.
 
