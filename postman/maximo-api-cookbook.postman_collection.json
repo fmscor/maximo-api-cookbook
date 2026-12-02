@@ -8,7 +8,8 @@
     { "key": "baseUrl", "value": "https://<workspace>.manage.<instance>.<domain>/maximo" },
     { "key": "siteid", "value": "BEDFORD" },
     { "key": "assetnum", "value": "11430" },
-    { "key": "woHref", "value": "" }
+    { "key": "woHref", "value": "" },
+    { "key": "nextPage", "value": "" }
   ],
   "item": [
     {
@@ -122,6 +123,106 @@
           "raw": "{\n  \"status\": \"APPR\",\n  \"memo\": \"Approved through the API\"\n}"
         },
         "url": "{{woHref}}?lean=1&action=wsmethod:changeStatus"
+      }
+    },
+    {
+      "name": "04a Bulk create assets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// The call returns 200 even when records fail: list each record's own status.",
+              "if (pm.response.code !== 200) { console.log('04a: bulk call failed (' + pm.response.code + ')'); return; }",
+              "pm.response.json().forEach(function (entry, i) {",
+              "  const status = entry._responsemeta && entry._responsemeta.status;",
+              "  const err = entry._responsedata && entry._responsedata.Error;",
+              "  console.log('04a record ' + (i + 1) + ': ' + status + (err ? ' ' + err.message : ''));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{apikey}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" },
+          { "key": "x-method-override", "value": "BULK", "type": "text" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[\n  { \"assetnum\": \"API-001\",\n    \"siteid\": \"{{siteid}}\",\n    \"description\": \"Test pump 1\"\n  },\n  { \"assetnum\": \"API-002\",\n    \"siteid\": \"{{siteid}}\",\n    \"description\": \"Test pump 2\"\n  },\n  { \"assetnum\": \"API-003\",\n    \"siteid\": \"{{siteid}}\",\n    \"description\": \"Test pump 3\"\n  }\n]"
+        },
+        "url": "{{baseUrl}}/api/os/mxapiasset?lean=1"
+      }
+    },
+    {
+      "name": "04b Page through assets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Saves the next page's URL in nextPage for 04c, keeping your baseUrl host.",
+              "pm.collectionVariables.unset('nextPage');",
+              "if (pm.response.code !== 200) { console.log('04b: query failed (' + pm.response.code + ')'); return; }",
+              "const info = pm.response.json().responseInfo || {};",
+              "console.log('04b: page ' + info.pagenum + ' of ' + info.totalPages + ' (' + info.totalCount + ' records)');",
+              "if (!info.nextPage) { console.log('04b: no next page'); return; }",
+              "const href = info.nextPage.href;",
+              "const path = href.substring(href.indexOf('/maximo/') + '/maximo'.length);",
+              "pm.collectionVariables.set('nextPage', pm.collectionVariables.get('baseUrl') + path);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{apikey}}", "type": "text" }
+        ],
+        "url": "{{baseUrl}}/api/os/mxapiasset?lean=1&oslc.select=assetnum,description,status&oslc.where=siteid=\"{{siteid}}\"&oslc.orderBy=%2Bassetnum&oslc.pageSize=100&collectioncount=1"
+      }
+    },
+    {
+      "name": "04c Next page",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('nextPage')) { throw new Error('nextPage is empty: run 04b Page through assets first, or you are on the last page.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Moves nextPage on, so sending 04c again reads the following page.",
+              "pm.collectionVariables.unset('nextPage');",
+              "if (pm.response.code !== 200) { console.log('04c: query failed (' + pm.response.code + ')'); return; }",
+              "const info = pm.response.json().responseInfo || {};",
+              "console.log('04c: page ' + info.pagenum + ' of ' + info.totalPages);",
+              "if (!info.nextPage) { console.log('04c: that was the last page'); return; }",
+              "const href = info.nextPage.href;",
+              "const path = href.substring(href.indexOf('/maximo/') + '/maximo'.length);",
+              "pm.collectionVariables.set('nextPage', pm.collectionVariables.get('baseUrl') + path);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{apikey}}", "type": "text" }
+        ],
+        "url": "{{nextPage}}"
       }
     }
   ]

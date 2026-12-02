@@ -19,7 +19,7 @@ Each recipe states the goal, the request, a sample response and the gotchas I've
 | 01 | [Authentication and API keys](recipes/01-authentication.md) | Connecting to Manage with an API key, and checking who you are | Ready |
 | 02 | [Querying records](recipes/02-querying.md) | `oslc.select`, `oslc.where`, `oslc.orderBy` and `lean=1` | Ready |
 | 03 | [Creating and updating work orders](recipes/03-create-update-workorder.md) | POST, PATCH with `x-method-override`, and approving with `changeStatus` | Ready |
-| 04 | Bulk loads and paging | `x-method-override: BULK`, `oslc.pageSize` and following `nextPage` | Coming soon |
+| 04 | [Bulk loads and paging](recipes/04-bulk-and-paging.md) | `x-method-override: BULK`, `oslc.pageSize` and following `nextPage` | Ready |
 
 Each recipe gets its link here once it's tested and published.
 
@@ -33,6 +33,7 @@ New to Postman? Follow [Setting up Postman](docs/setting-up-postman.md) first.
 4. Run **01 Who am I** first. If it returns your user, you're connected.
 5. Then try **02 Query work orders** to see the work orders waiting for approval at your site.
 6. **03a, 03b and 03c write to Manage**, so use a non-production environment. Set `assetnum` to an asset at your site, then run them in order: 03a creates a work order and saves its URL in `woHref`, 03b updates it and 03c approves it.
+7. **04a also writes to Manage:** it bulk-creates three test assets and logs each record's status in the Postman console. Then run **04b Page through assets**, and send **04c Next page** again to walk the pages.
 
 Never commit your API key. Keep it in a Postman environment or a local variable, not in the collection.
 
